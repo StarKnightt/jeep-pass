@@ -1,4 +1,4 @@
-import * as T from 'three'
+﻿import * as T from 'three'
 import { Rng } from './core.js'
 import { ground, road, length } from './route.js'
 const loader = new T.TextureLoader()
@@ -19,7 +19,7 @@ export async function loadMaps() {
       stone: 'rock_face_03_Diffuse',
       crack: 'cliff_side_nor_gl',
     }).map(async ([key, name]) => {
-      const m = (tex[key] = await loader.loadAsync('/' + name + '.jpg'))
+      const m = (tex[key] = await loader.loadAsync(import.meta.env.BASE_URL + name + '.jpg'))
       m.wrapS = m.wrapT = T.RepeatWrapping
       m.anisotropy = key === 'rut' || key === 'powder' ? 8 : 4
     }),
@@ -70,8 +70,8 @@ export function grid(scene, mat, w, h, point, reverse = false) {
   return mesh
 }
 export async function alps(scene) {
-  const h = new Uint16Array(await (await fetch('/alps.bin')).arrayBuffer())
-  const relief = await loader.loadAsync('/relief.png')
+  const h = new Uint16Array(await (await fetch(import.meta.env.BASE_URL + 'alps.bin')).arrayBuffer())
+  const relief = await loader.loadAsync(import.meta.env.BASE_URL + 'relief.png')
   relief.flipY = false
   const mat = new T.ShaderMaterial({
     uniforms: { ...uniforms(), relief: { value: relief } },
