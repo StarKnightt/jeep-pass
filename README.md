@@ -2,7 +2,7 @@
 
 # Jeep Pass
 
-Drive an old off-roader and a single-axle camping trailer up a fictional Alpine pass. Five hairpins connect 2.17 km of packed snow and 177 m of elevation gain. [Watch the 65-second film](media/Jeep-Pass.mp4).
+Drive an old off-roader and a single-axle camping trailer up a fictional Alpine pass. Five hairpins connect 2.17 km of packed snow and 177 m of elevation gain. [Watch the 64.5-second film](media/Jeep-Pass-x.mp4).
 
 ## Run locally
 
@@ -34,7 +34,7 @@ The route is hand-shaped. The skyline uses elevation samples from the Mont Blanc
 
 ## Film and verification
 
-[Jeep-Pass.mp4](media/Jeep-Pass.mp4) contains nine camera moves, 3,900 H.264 frames at 1920 × 1080 and 60 fps, and 48 kHz AAC audio. The recording starts on the jeep. It uses fixed simulation steps and a scripted drive through selected sections. [Stream details](media/probe.json) are from ffprobe.
+[Jeep-Pass-x.mp4](media/Jeep-Pass-x.mp4) (45 Mbps, made for X) and [Jeep-Pass-master.mp4](media/Jeep-Pass-master.mp4) (constant quality 16) hold ten different camera moves, 3,870 H.264 frames at 1920 × 1080 and 60 fps, and 48 kHz AAC audio. Frames are rendered at 3840 × 2160 and lanczos-downscaled. The film opens on the golden-hour jeep and camper and climbs the pass without going back down, from the first straight to the crest. It uses fixed simulation steps and a scripted drive. [Stream details](media/probe.json) are from ffprobe. The first cut, media/Jeep-Pass-v1.mp4, is kept for comparison.
 
 With the dev server on port 5173 and Chrome installed, run these commands from a second terminal.
 
@@ -42,7 +42,8 @@ With the dev server on port 5173 and Chrome installed, run these commands from a
 | --- | --- |
 | `npm test` | Check road clearance, hitch agreement, keyboard driving, reversing, camera switching, reset, errors and frame timing |
 | `npm run check` | Generate a fresh world-taste contact sheet, metrics and 0.25× motion strip under `.world-check/` |
-| `npm run film` | Recreate the film in Chrome with WebCodecs and FFmpeg. This replaces the MP4 and its probe report. |
+| `npm run film` | Recreate the film: 4K frames from Chrome on the discrete GPU, lanczos downscale and NVENC through FFmpeg. This replaces the master, the X copy and the probe report. |
+| `node tools/film-check.mjs` | Check the finished film: ffprobe facts, black and silence in the first 3 s, a frame tile and a first-15-second similarity scan |
 
 The [driving test](checks/driving.json) sampled six positions on an RTX 4060 in headless Chrome at native 1920 × 1080. Browser animation callbacks averaged 200 fps at each position, above the 60 fps target. A visible tab can be capped by the display. These samples cover selected stretches of the drive.
 
