@@ -1,0 +1,70 @@
+{
+  "gpu": {
+    "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002808) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "width": 1920,
+    "height": 1080
+  },
+  "errors": [],
+  "perf": [
+    {
+      "s": 80,
+      "fps": 200,
+      "p95": 5,
+      "frame": 939,
+      "calls": 536,
+      "triangles": 5111670,
+      "points": 350,
+      "lines": 0
+    },
+    {
+      "s": 345,
+      "fps": 200,
+      "p95": 5,
+      "frame": 1150,
+      "calls": 333,
+      "triangles": 3107966,
+      "points": 350,
+      "lines": 0
+    },
+    {
+      "s": 690,
+      "fps": 200,
+      "p95": 5,
+      "frame": 1361,
+      "calls": 370,
+      "triangles": 4711056,
+      "points": 350,
+      "lines": 0
+    },
+    {
+      "s": 1000,
+      "fps": 200,
+      "p95": 5,
+      "frame": 1572,
+      "calls": 396,
+      "triangles": 4499564,
+      "points": 350,
+      "lines": 0
+    },
+    {
+      "s": 1310,
+      "fps": 200,
+      "p95": 5,
+      "frame": 1783,
+      "calls": 464,
+      "triangles": 4380810,
+      "points": 350,
+      "lines": 0
+    },
+    {
+      "s": 1820,
+      "fps": 200,
+      "p95": 5,
+      "frame": 1994,
+      "calls": 346,
+      "triangles": 4100966,
+      "points": 350,
+      "lines": 0
+    }
+  ]
+}

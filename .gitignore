@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.study/
+.preview*
+.world-check/
+*.tmp
+npm-debug.log*
