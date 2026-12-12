@@ -1,5 +1,6 @@
-import { defineConfig } from 'vite'
+﻿import { defineConfig } from 'vite'
 export default defineConfig({
+  base: './',
   optimizeDeps: {
     entries: ['index.html'],
     include: [
@@ -13,3 +14,4 @@ export default defineConfig({
   },
   build: { target: 'es2022' },
 })
+

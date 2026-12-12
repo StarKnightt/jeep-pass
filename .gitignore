@@ -5,3 +5,7 @@ dist/
 .world-check/
 *.tmp
 npm-debug.log*
+
+media/*.mp4
+run-*.ps1
+TASK-FILM.md
