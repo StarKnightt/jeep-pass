@@ -1,4 +1,4 @@
-import * as T from 'three'
+﻿import * as T from 'three'
 import { rigs, loadMaps, land, alps, atmosphere } from './land.js'
 import { road, project } from './route.js'
 const scene = new T.Scene(),
@@ -11,14 +11,19 @@ renderer.toneMappingExposure = 0.75
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFShadowMap
 document.body.appendChild(renderer.domElement)
+const progress = (p, text) => window.__load?.(p, text)
+T.DefaultLoadingManager.onProgress = (_url, done, total) => progress(0.1 + (done / total) * 0.55, 'loading textures')
 addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight)
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
 })
+progress(0.1, 'loading textures')
 await loadMaps()
+progress(0.66, 'shaping the pass')
 land(scene)
 await alps(scene)
+progress(0.78, 'growing the forest')
 const follow = atmosphere(scene, renderer)
 import { forest, rockfall, rails } from './forest.js'
 const drifts = forest(scene)
@@ -30,6 +35,7 @@ import { audio } from './audio.js'
 import { effects } from './effects.js'
 import { frame, views } from './camera.js'
 import { installWorldTaste } from './world-taste-hook.js'
+progress(0.88, 'warming up the engine')
 const probe = new T.PMREMGenerator(renderer)
 const origin = road(182)
 follow(new T.Vector3(origin.x, origin.y, origin.z))
@@ -60,6 +66,46 @@ const input = controls(rig, sound, () => {
   fixed = null
   hood = !hood
 })
+// Mouse look: click to lock the pointer, move to look around, Esc to release.
+let lookYaw = 0,
+  lookPitch = 0,
+  lastLook = 0
+const canvas = renderer.domElement
+const fine = !matchMedia('(pointer:coarse)').matches
+if (fine) {
+  canvas.style.cursor = 'pointer'
+  canvas.addEventListener('click', () => {
+    if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.()?.catch?.(() => {})
+  })
+  document.addEventListener('pointerlockchange', () => {
+    canvas.style.cursor = document.pointerLockElement === canvas ? 'none' : 'pointer'
+  })
+  addEventListener('mousemove', (e) => {
+    if (document.pointerLockElement !== canvas) return
+    lookYaw -= e.movementX * 0.0025
+    lookPitch = Math.max(-0.35, Math.min(0.55, lookPitch - e.movementY * 0.002))
+    lastLook = performance.now()
+  })
+}
+const up = new T.Vector3(0, 1, 0),
+  pivot = new T.Vector3(),
+  arm = new T.Vector3(),
+  side = new T.Vector3()
+function look(view) {
+  if (fixed || (Math.abs(lookYaw) < 1e-4 && Math.abs(lookPitch) < 1e-4)) return
+  if (view === views.hood) {
+    camera.rotateOnWorldAxis(up, lookYaw)
+    camera.rotateX(lookPitch)
+    return
+  }
+  pivot.copy(rig.body.position).y += 1.3
+  arm.copy(camera.position).sub(pivot).applyAxisAngle(up, lookYaw)
+  side.crossVectors(arm, up).normalize()
+  arm.applyAxisAngle(side, lookPitch)
+  if (arm.y < 0.4) arm.y = 0.4
+  camera.position.copy(pivot).add(arm)
+  camera.lookAt(pivot)
+}
 function draw(view, dt = 0) {
   rigs[0].set(rig.x, rig.z, Math.cos(rig.a), Math.sin(rig.a))
   rigs[1].set(rig.van.position.x, rig.van.position.z, Math.cos(rig.heading), Math.sin(rig.heading))
@@ -78,6 +124,7 @@ function draw(view, dt = 0) {
       camera.lookAt(target)
     }
   }
+  look(view)
   drifts(camera.position)
   follow(rig.body.position)
   renderer.render(scene, camera)
@@ -99,6 +146,11 @@ function animate(now) {
     rig.step(1 / 120, slow ? 0.62 : pedal, steer, slow)
     accum -= 1 / 120
   }
+  if (performance.now() - lastLook > 2500) {
+    const k = Math.exp(-dt * 2.5)
+    lookYaw *= k
+    lookPitch *= k
+  }
   sound.update(rig)
   draw(fixed || (hood ? views.hood : views.chase), dt)
 }
@@ -115,6 +167,8 @@ installWorldTaste({
   },
 })
 import { director, cuts } from './tour.js'
-window.drive = { rig, renderer, scene, camera, snap, views, draw, cuts, take: director(rig, puffs, draw) }
+window.drive = { rig, renderer, scene, camera, snap, views, draw, cuts, take: director(rig, puffs, draw), look: (y = 0, p = 0) => ((lookYaw = y), (lookPitch = p), (lastLook = performance.now())) }
 if (!fixed) draw(views.chase)
 renderer.setAnimationLoop(animate)
+progress(0.96, 'starting the engine')
+requestAnimationFrame(() => requestAnimationFrame(() => window.__loaded?.()))

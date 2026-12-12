@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -13,12 +13,118 @@
         overflow: hidden;
         touch-action: none;
       }
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: radial-gradient(ellipse at 50% 35%, #c9d3e0 0%, #8595ad 55%, #5d6b82 100%);
+        color: #fff;
+        font: 500 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        letter-spacing: 0.04em;
+        transition: opacity 0.9s ease;
+      }
+      #loader h1 {
+        margin: 0;
+        font-size: 34px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-shadow: 0 2px 18px rgba(30, 40, 60, 0.35);
+      }
+      #loader .bar {
+        width: min(320px, 70vw);
+        height: 4px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.25);
+        overflow: hidden;
+      }
+      #loader .fill {
+        width: 0%;
+        height: 100%;
+        background: #fff;
+        border-radius: 4px;
+        transition: width 0.35s ease;
+      }
+      #loader .status {
+        opacity: 0.85;
+        min-height: 1.4em;
+      }
+      #hint {
+        position: fixed;
+        left: 50%;
+        bottom: 26px;
+        transform: translateX(-50%);
+        z-index: 5;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(20, 28, 40, 0.45);
+        color: #fff;
+        font: 500 13px/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        letter-spacing: 0.03em;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.8s ease;
+      }
+      #hint.on {
+        opacity: 1;
+      }
+      @media (pointer: coarse) {
+        #hint {
+          display: none;
+        }
+      }
+      #loader.done {
+        opacity: 0;
+        pointer-events: none;
+      }
       canvas {
         display: block;
       }
     </style>
   </head>
   <body>
+    <div id="loader">
+      <h1>Jeep Pass</h1>
+      <div class="bar"><div class="fill"></div></div>
+      <div class="status">loading the mountain</div>
+    </div>
+    <div id="hint">WASD to drive · click to look around · C to switch camera</div>
+    <script>
+      ;(() => {
+        const el = document.getElementById('loader')
+        const fill = el.querySelector('.fill')
+        const status = el.querySelector('.status')
+        let shown = 0
+        window.__load = (p, text) => {
+          shown = Math.max(shown, Math.min(1, p))
+          fill.style.width = (shown * 100).toFixed(1) + '%'
+          if (text) status.textContent = text
+        }
+        window.__loaded = () => {
+          window.__load(1, 'ready')
+          const hint = document.getElementById('hint')
+          if (hint) {
+            hint.classList.add('on')
+            setTimeout(() => hint.classList.remove('on'), 6000)
+          }
+          setTimeout(() => {
+            el.classList.add('done')
+            setTimeout(() => el.remove(), 1000)
+          }, 250)
+        }
+        const fail = () => {
+          if (!document.body.contains(el)) return
+          status.textContent = 'something went wrong. try refreshing'
+        }
+        addEventListener('error', fail)
+        addEventListener('unhandledrejection', fail)
+        window.__load(0.04)
+      })()
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
