@@ -155,8 +155,10 @@ export function controls(convoy, sound, cycle) {
       b.style.cssText =
         'position:fixed;bottom:max(5vh,env(safe-area-inset-bottom));left:' +
         x +
-        '%;width:13vw;height:60px;touch-action:none;border:1px solid #fff6;border-radius:14px;background:#14233888;color:white;font-size:22px'
+        '%;width:13vw;height:60px;touch-action:none;border:1px solid #fff6;border-radius:14px;background:#14233888;color:white;font-size:22px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent'
+      b.oncontextmenu = (e) => e.preventDefault()
       b.onpointerdown = (e) => {
+        e.preventDefault()
         b.setPointerCapture(e.pointerId)
         sound.start()
         if (code === 'KeyC') cycle()
@@ -165,6 +167,8 @@ export function controls(convoy, sound, cycle) {
       b.onlostpointercapture = () => key(code, false)
       document.body.appendChild(b)
     }
+    addEventListener('contextmenu', (e) => e.preventDefault())
+    document.addEventListener('selectstart', (e) => e.preventDefault())
   }
   const held = (...keys) => Number(keys.some((k) => down.has(k)))
   return () => [
