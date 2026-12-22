@@ -1,3 +1,5 @@
+Before you start: install the skill this prompt uses with `npx -y skills add StarKnightt/world-taste -y`, then read its SKILL.md and follow it.
+
 ﻿# Jeep Pass — goal
 
 Build a photoreal, drivable browser scene in three.js: an old off-road jeep towing a small camping trailer up a winding snowy mountain pass road at golden hour.
